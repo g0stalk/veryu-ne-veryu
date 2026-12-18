@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#263d32"/>
+      <stop offset="1" stop-color="#101b17"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff5d8"/>
+      <stop offset="1" stop-color="#e4cf9a"/>
+    </linearGradient>
+    <clipPath id="cardClip"><path d="M13 8h25l13 13v34H13z"/></clipPath>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="url(#bg)" stroke="#d5b568" stroke-width="2"/>
+  <path d="M13 8h25l13 13v34H13z" fill="url(#card)" stroke="#f2dc9a" stroke-width="2"/>
+  <g clip-path="url(#cardClip)">
+    <path d="M32 8h24v48H32z" fill="#8e3038"/>
+    <path d="M14 8h24v48H14z" fill="url(#card)"/>
+    <path d="M23 18a9 4.5 0 1 1 18 0" fill="none" stroke="#c29b4d" stroke-width="2.5"/>
+    <path d="m35 20 3-8 5 7m3 2 5-7 1 10" fill="#9f3038" stroke="#e8c86e" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M22 25q0-5 10-5t10 5v15q0 11-10 14-10-3-10-14z" fill="#f2e4c4" stroke="#6e5635" stroke-width="1.5"/>
+    <path d="M32 21v31q10-3 10-12V25q0-4-10-4" fill="#b84b49" stroke="#642d31" stroke-width="1.2"/>
+    <path d="M26 32h3m8 0h3" stroke="#28352d" stroke-width="2" stroke-linecap="round"/>
+    <path d="M27 41q5 4 10 0" fill="none" stroke="#76513a" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M20 46q-5-7-8-4 0 8 10 9m30-5q5-7 8-4 0 8-10 9" fill="#eee2c3" stroke="#bc9b54" stroke-width="1.4"/>
+    <path d="M24 50c-3-4-7 0 0 5 7-5 3-9 0-5m18 0c-3-4-7 0 0 5 7-5 3-9 0-5" fill="#d5b15c"/>
+  </g>
+  <path d="m38 8 13 13H38z" fill="#f5e5bb" opacity=".8"/>
+</svg>
