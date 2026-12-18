@@ -118,3 +118,83 @@ body.menu-open .menu-backdrop{opacity:1}
  #home .join .secondary{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.menu-backdrop{transition:none}}
+
+/* Shared card motif across the menu, waiting room, and play table. */
+.menu-backdrop{opacity:.48}
+body.menu-open .menu-backdrop{opacity:.48}
+.menu-back-card{opacity:.54;filter:blur(2.4px)}
+.menu-back-card.black-suit i{color:#315644}
+.card-left{left:clamp(-25px,calc((100vw - 760px)/2 - 80px),120px);top:22vh;transform:rotate(-17deg)}
+.card-right{right:clamp(-25px,calc((100vw - 760px)/2 - 80px),120px);top:16vh;transform:rotate(15deg)}
+.card-low-left{left:clamp(-25px,calc((100vw - 760px)/2 - 48px),145px);bottom:7vh;transform:rotate(10deg)}
+.card-low-right{right:clamp(-25px,calc((100vw - 760px)/2 - 48px),145px);bottom:9vh;transform:rotate(-12deg)}
+.card-top-left{left:22vw;top:-10vh;transform:rotate(-21deg)}
+.card-top-right{right:22vw;top:-8vh;transform:rotate(17deg)}
+.card-mid-left{left:2vw;top:48vh;transform:rotate(-8deg)}
+.card-mid-right{right:1vw;top:46vh;transform:rotate(12deg)}
+.card-bottom-left{left:31vw;bottom:-17vh;transform:rotate(-13deg)}
+.card-bottom-right{right:31vw;bottom:-16vh;transform:rotate(14deg)}
+.card-upper-left{left:8vw;top:4vh;transform:rotate(12deg)}
+.card-upper-right{right:8vw;top:3vh;transform:rotate(-13deg)}
+
+/* Clear menu first, followed by a separate profile step for create/join. */
+#home.home,#setup.home,#menuSettings.home,#rulesPage.home{max-width:740px;margin:clamp(32px,8vh,92px) auto 48px;padding:clamp(28px,4vw,48px);background:linear-gradient(150deg,#2c382eef,#222b24f2);border-color:#806a45;box-shadow:0 18px 55px #0009,0 0 0 1px #e2c36d20;backdrop-filter:blur(12px)}
+#home>.eyebrow,#setup>.eyebrow,#menuSettings>.eyebrow,#rulesPage>.eyebrow{font-size:12px;letter-spacing:2px}
+#home h2,#setup h2,#menuSettings h2,#rulesPage h2{font-size:clamp(32px,4vw,42px);line-height:1.12;margin:13px 0 10px}
+#home>h2+p,#setup>h2+p,#menuSettings>h2+p{max-width:600px;margin:0 0 24px;font-size:17px;line-height:1.55;color:#d4d3c4}
+.main-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:27px}
+.main-menu-actions button{min-height:58px;font-size:16px}
+.main-menu-actions #createFlowBtn,.main-menu-actions #joinFlowBtn{grid-column:1/-1}
+.menu-option{border:1px solid #756549;border-radius:10px;padding:14px;background:linear-gradient(145deg,#272d25,#1d241e);color:#e9dfc2;font:bold 14px 'Trebuchet MS',Arial,sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+.menu-option:hover{border-color:#d6bd75;color:#fff0c8}
+#setup .name-field{display:block;color:#dbd3bc;font-size:14px;margin:22px 0 10px}
+#setup .name-field input,#setup .join-code-row input{display:block;width:100%;min-height:54px;margin-top:11px;padding:13px 15px;font:inherit;color:var(--ink);background:#191e18;border:1px solid #706044;border-radius:8px;outline:none}
+#setup .name-field input:focus,#setup .join-code-row input:focus{border-color:var(--gold)}
+#setup .menu-step-heading{display:flex;align-items:center;gap:12px}
+#setup .menu-step-heading>span:last-child{display:flex;flex-direction:column;gap:3px}
+#setup .menu-step-number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid #d5b765;border-radius:50%;background:linear-gradient(#5b4d2e,#383423);color:#f5dc8e;font-size:16px;font-weight:900;box-shadow:0 3px 8px #0005}
+#setup .menu-step-heading strong{font-size:15px;color:#f7ecd0}
+#setup .menu-step-heading small{font-size:12px;color:#c0bea9;line-height:1.35}
+#setup .avatar-picker-block{margin:19px 0 6px;padding:16px;border-color:#786445;background:linear-gradient(145deg,#222a22ef,#1b231df2)}
+#setup .avatar-picker-heading{margin-bottom:13px}
+#setup .avatar-option{min-height:84px;padding:9px 5px;gap:8px}
+#setup .avatar-option .avatar-art{width:48px;height:48px}
+#setup .avatar-option span{font-size:12px}
+#setup .join-code-row{margin:20px 0 4px;color:#f0e2bf;font-weight:bold}
+#setup .join-code-row input{text-transform:uppercase;letter-spacing:1.8px}
+#setup>.full{width:100%;min-height:56px;margin-top:18px;font-size:16px}
+.back-link{display:block;margin:18px auto 0;padding:9px 12px;border:0;background:transparent;color:#dfcc91;font:bold 13px 'Trebuchet MS',Arial,sans-serif;cursor:pointer}
+.back-link:hover{color:#fff0bd;text-decoration:underline}
+.menu-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 18px;margin:10px 0;border:1px solid #756549;border-radius:10px;background:linear-gradient(135deg,#262a21,#1d241e)}
+.menu-setting-row span{display:flex;flex-direction:column;gap:4px}
+.menu-setting-row strong{font-size:15px;color:#f7ecd0}
+.menu-setting-row small{font-size:12px;color:#b9bea9}
+.menu-setting-row input{width:21px;height:21px;accent-color:#e4c87a;flex:0 0 auto}
+.rules-copy{max-height:min(56vh,540px);overflow:auto;padding:14px 17px;border:1px solid #756549;border-radius:10px;background:#1b241de0;color:#d4d3c4;scrollbar-color:#9c824f #212920}
+.rules-copy h3{margin:15px 0 5px;color:#f1d991;font-size:15px}
+.rules-copy h3:first-child{margin-top:0}
+.rules-copy p{margin:0 0 10px;font-size:14px;line-height:1.6;color:#d2d3c4}
+#rulesPage .back-link{margin-top:14px}
+@media(max-width:700px){
+ .menu-backdrop{opacity:.32}
+ body.menu-open .menu-backdrop{opacity:.32}
+ .menu-back-card{width:clamp(72px,18vw,100px);filter:blur(2px);opacity:.46}
+ .card-left{left:-20px;top:15vh}.card-right{right:-22px;top:20vh}
+ .card-low-left{left:-20px;bottom:7vh}.card-low-right{right:-20px;bottom:8vh}
+ .card-top-left{left:18vw;top:-8vh}.card-top-right{right:18vw;top:-7vh}
+ .card-mid-left{left:-34px;top:47vh}.card-mid-right{right:-32px;top:43vh}
+ .card-bottom-left{left:19vw;bottom:-16vh}.card-bottom-right{right:19vw;bottom:-15vh}
+ .card-upper-left{left:2vw;top:2vh}.card-upper-right{right:2vw;top:3vh}
+ #home.home,#setup.home,#menuSettings.home,#rulesPage.home{max-width:560px;margin:3vh 10px 32px;padding:25px 20px}
+ #home h2,#setup h2,#menuSettings h2,#rulesPage h2{font-size:32px}
+ #home>h2+p,#setup>h2+p,#menuSettings>h2+p{font-size:16px;margin-bottom:20px}
+ .main-menu-actions{gap:9px;margin-top:22px}.main-menu-actions button{min-height:54px;font-size:14px}
+ #setup .avatar-picker-block{padding:12px;margin-top:16px}
+ #setup .avatar-option{min-height:57px;padding:5px 8px}
+ #setup .avatar-option .avatar-art{width:34px;height:34px;flex:0 0 34px}
+ #setup .avatar-option span{font-size:12px}
+ #setup .menu-step-number{width:31px;height:31px;flex-basis:31px}
+ #setup .menu-step-heading strong{font-size:14px}#setup .menu-step-heading small{font-size:11px}
+ .rules-copy{max-height:58vh;padding:12px}
+}
+@media(max-width:380px){.main-menu-actions{grid-template-columns:1fr}.main-menu-actions button{grid-column:1/-1}#home.home,#setup.home,#menuSettings.home,#rulesPage.home{padding:22px 15px}}
