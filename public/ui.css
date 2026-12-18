@@ -188,7 +188,7 @@ body.at-table header{height:68px;max-width:1000px;margin:auto}
 #handCount{color:var(--gold);margin-left:3px;font-size:14px}
 #sortBtn[aria-pressed=true]{color:var(--gold);background:#ffd77c12}
 .hand{display:flex;justify-content:safe center;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-color:#edc76769 transparent;scrollbar-width:thin;padding:30px 9px 16px;overscroll-behavior-x:contain}
-.hand-row{display:flex;align-items:center}
+.hand-row{display:flex;align-items:center;container-type:inline-size}
 .hand-scroll{flex:none;width:clamp(30px,5vw,44px);color:var(--gold);background:#abdfc412;border:1px solid #a9d8bd38;border-radius:12px}
 .hand-scroll:disabled{opacity:.3}
 #nextCards .icon{transform:rotate(180deg)}
@@ -204,7 +204,7 @@ body.at-table header{height:68px;max-width:1000px;margin:auto}
 .face-art{width:65%}
 .joker-card-art{width:85%}
 .hand-tools{justify-content:space-between;margin:0 0 10px;gap:8px;color:#c9e6d6;font-size:14px;min-height:32px}
-.hand-tools button{font-size:13px;background:#bddbb915;padding:5px 12px;border-radius:10px;min-height:34px;color:#fce5b5}
+.hand-tools button{font-size:13px;background:#bddbb915;padding:5px 12px;border-radius:10px;min-height:34px;color:#fce5b5;white-space:nowrap}
 .hand-tools b{color:#ffe0a0}
 .rank-list{display:grid;grid-template-columns:repeat(13,1fr);gap:5px;margin-bottom:13px}
 .rank-list button{border:1px solid #91c6aa45;background:#031d1b73;border-radius:9px;font:700 18px var(--serif)}
@@ -336,7 +336,7 @@ body.animations-disabled *,body.animations-disabled *:before,body.animations-dis
   .handhead strong{font-size:14px}
   .handhead button{font-size:12px;gap:4px;padding:4px}
   .hand{padding:25px 6px 12px;gap:3px}
-  .card{width:clamp(39px,calc((100vw - 79px)/6),69px);border-radius:6px}
+  .card{width:clamp(37px,calc((100vw - 79px)/6),69px);width:clamp(37px,calc((100cqw - 28px)/6),69px);border-radius:6px}
   .card .rank,.card .suit{font-size:15px}
   .card .pip{font-size:28px}
   .hand .card.selected,.hand .card.selected:hover{transform:translateY(-12px)}
@@ -350,6 +350,7 @@ body.animations-disabled *,body.animations-disabled *:before,body.animations-dis
   #supportBtn{flex-basis:100%}
 }
 @media(max-width:415px){
+  .hand-tools:has(button) .rank-hint{display:none}
   .connection:not(.lost){font-size:0;gap:0}
   .specs{font-size:12px;gap:8px}
   .quick button{font-size:13px}
