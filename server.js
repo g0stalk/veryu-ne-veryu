@@ -12,7 +12,9 @@ if (DATABASE_URL) { const {Pool}=require('pg'); database=new Pool({connectionStr
 const publicDir = path.join(__dirname, 'public');
 const ranks = ['2','3','4','5','6','7','8','9','10','Валет','Дама','Король','Туз'];
 const suits = ['♠','♥','♦','♣'];
-const avatarTypes = ['fox','owl','cat','bear','rabbit','dragon'];
+const avatarTypes = ['dealer','cowboy','lady','gentleman','pro','joker'];
+const legacyAvatarIds = {fox:'dealer',owl:'cowboy',cat:'lady',bear:'gentleman',rabbit:'pro',dragon:'joker'};
+function avatarId(icon){return avatarTypes.includes(icon)?icon:legacyAvatarIds[icon]||'dealer';}
 const uid = () => crypto.randomBytes(12).toString('hex');
 const code = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 const json = (res, status, value) => { res.writeHead(status, {'content-type':'application/json; charset=utf-8','access-control-allow-origin':'*'}); res.end(JSON.stringify(value)); };
@@ -22,7 +24,7 @@ function readBody(req) { return new Promise((resolve,reject)=>{let b='';req.on('
 function view(room, playerId) {
   const me=room.players.find(p=>p.id===playerId);
   if (!me) return null;
-  return {code:room.code, players:room.players.map((p,i)=>({id:p.id,name:p.name,icon:p.icon||'fox',count:p.surrendered||p.left?0:p.hand.length,online:Date.now()-p.seen<45000,index:i,surrendered:!!p.surrendered,left:!!p.left})), started:room.started, turn:room.turn, pile:room.pile.length, claim:room.claim, last:room.last&&{playerId:room.last.playerId,playerName:room.last.playerName,claim:room.last.claim,count:room.last.cards.length}, hand:me.surrendered||me.left?[]:me.hand, me:me.id, winner:room.winner, notice:room.notice, history:room.history||[], lastAction:room.lastAction||null, version:room.version};
+  return {code:room.code, players:room.players.map((p,i)=>({id:p.id,name:p.name,icon:avatarId(p.icon),count:p.surrendered||p.left?0:p.hand.length,online:Date.now()-p.seen<45000,index:i,surrendered:!!p.surrendered,left:!!p.left})), started:room.started, turn:room.turn, pile:room.pile.length, claim:room.claim, last:room.last&&{playerId:room.last.playerId,playerName:room.last.playerName,claim:room.last.claim,count:room.last.cards.length}, hand:me.surrendered||me.left?[]:me.hand, me:me.id, winner:room.winner, notice:room.notice, history:room.history||[], lastAction:room.lastAction||null, version:room.version};
 }
 function makeDeck(){const d=[];for(const rank of ranks)for(const suit of suits)d.push({id:uid(),rank,suit,label:`${rank}${suit}`});for(let i=0;i<3;i++)d.push({id:uid(),rank:'Джокер',suit:'',label:'Джокер'});return d.sort(()=>Math.random()-.5);}
 function activePlayers(room){return room.players.filter(p=>!p.surrendered&&!p.left);}
@@ -40,11 +42,11 @@ const server=http.createServer(async(req,res)=>{
     let b;try{b=await readBody(req)}catch{return fail(res,'Некорректный запрос');}
     if(u.pathname==='/api/create'){
       const name=String(b.name||'').trim().slice(0,20);if(!name)return fail(res,'Введите имя');
-      const c=code(),id=uid(),icon=avatarTypes.includes(b.icon)?b.icon:'fox';const room={code:c,players:[{id,name,icon,hand:[],seen:Date.now()}],started:false,round:0,turn:0,pile:[],claim:null,last:null,winner:null,notice:'Комната создана. Поделитесь кодом с друзьями.',history:[],lastAction:null,version:1};rooms.set(c,room);await saveRooms();return json(res,200,{code:c,player:id,state:view(room,id)});
+      const c=code(),id=uid(),icon=avatarId(b.icon);const room={code:c,players:[{id,name,icon,hand:[],seen:Date.now()}],started:false,round:0,turn:0,pile:[],claim:null,last:null,winner:null,notice:'Комната создана. Поделитесь кодом с друзьями.',history:[],lastAction:null,version:1};rooms.set(c,room);await saveRooms();return json(res,200,{code:c,player:id,state:view(room,id)});
     }
     if(u.pathname==='/api/join'){
       const r=rooms.get(String(b.code||'').toUpperCase()),name=String(b.name||'').trim().slice(0,20);if(!r)return fail(res,'Комната не найдена');if(r.started)return fail(res,'Игра уже началась');if(!name)return fail(res,'Введите имя');if(r.players.length>=6)return fail(res,'В комнате максимум 6 игроков');
-      const id=uid(),icon=avatarTypes.includes(b.icon)?b.icon:'fox';r.players.push({id,name,icon,hand:[],seen:Date.now()});r.version++;r.notice=`${name} присоединился к комнате.`;record(r,{type:'join',actorId:id,actorName:name,text:r.notice});await saveRooms();return json(res,200,{code:r.code,player:id,state:view(r,id)});
+      const id=uid(),icon=avatarId(b.icon);r.players.push({id,name,icon,hand:[],seen:Date.now()});r.version++;r.notice=`${name} присоединился к комнате.`;record(r,{type:'join',actorId:id,actorName:name,text:r.notice});await saveRooms();return json(res,200,{code:r.code,player:id,state:view(r,id)});
     }
     const r=rooms.get(String(b.code||'').toUpperCase()),p=r&&r.players.find(x=>x.id===b.player);if(!p)return fail(res,'Комната или игрок не найдены',404);p.seen=Date.now();
     if(u.pathname==='/api/start'){
