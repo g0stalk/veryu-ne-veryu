@@ -38,7 +38,7 @@ const server=http.createServer(async(req,res)=>{
     let b;try{b=await readBody(req)}catch{return fail(res,'Некорректный запрос');}
     if(u.pathname==='/api/create'){
       const name=String(b.name||'').trim().slice(0,20);if(!name)return fail(res,'Введите имя');
-      const c=code(),id=uid();const room={code:c,players:[{id,name,hand:[],seen:Date.now()}],started:false,turn:0,pile:[],claim:null,last:null,winner:null,notice:'Комната создана. Поделитесь кодом с друзьями.',history:[],lastAction:null,version:1};rooms.set(c,room);await saveRooms();return json(res,200,{code:c,player:id,state:view(room,id)});
+      const c=code(),id=uid();const room={code:c,players:[{id,name,hand:[],seen:Date.now()}],started:false,round:0,turn:0,pile:[],claim:null,last:null,winner:null,notice:'Комната создана. Поделитесь кодом с друзьями.',history:[],lastAction:null,version:1};rooms.set(c,room);await saveRooms();return json(res,200,{code:c,player:id,state:view(room,id)});
     }
     if(u.pathname==='/api/join'){
       const r=rooms.get(String(b.code||'').toUpperCase()),name=String(b.name||'').trim().slice(0,20);if(!r)return fail(res,'Комната не найдена');if(r.started)return fail(res,'Игра уже началась');if(!name)return fail(res,'Введите имя');if(r.players.length>=6)return fail(res,'В комнате максимум 6 игроков');
@@ -46,7 +46,10 @@ const server=http.createServer(async(req,res)=>{
     }
     const r=rooms.get(String(b.code||'').toUpperCase()),p=r&&r.players.find(x=>x.id===b.player);if(!p)return fail(res,'Комната или игрок не найдены',404);p.seen=Date.now();
     if(u.pathname==='/api/start'){
-      if(r.started)return fail(res,'Игра уже началась');if(r.players.length<2)return fail(res,'Нужно хотя бы 2 игрока');const d=makeDeck();r.players.forEach(x=>x.hand=[]);for(let n=0;n<6;n++)for(const x of r.players)x.hand.push(d.pop());r.started=true;r.turn=0;r.notice='Игра началась. Первый ход у '+r.players[0].name+'.';r.version++;record(r,{type:'start',actorId:p.id,actorName:p.name,text:r.notice});await saveRooms();return json(res,200,view(r,p.id));
+      if(r.started)return fail(res,'Игра уже началась');if(r.players.length<2)return fail(res,'Нужно хотя бы 2 игрока');const d=makeDeck();r.players.forEach(x=>x.hand=[]);for(let n=0;n<6;n++)for(const x of r.players)x.hand.push(d.pop());r.started=true;r.round=1;r.turn=0;r.notice='Игра началась. Первый ход у '+r.players[0].name+'.';r.version++;record(r,{type:'start',actorId:p.id,actorName:p.name,round:r.round,text:r.notice});await saveRooms();return json(res,200,view(r,p.id));
+    }
+    if(u.pathname==='/api/restart'){
+      if(!r.winner)return fail(res,'Новая партия доступна после окончания игры');if(r.players.length<2)return fail(res,'Нужно хотя бы 2 игрока для новой партии');const d=makeDeck();r.players.forEach(x=>x.hand=[]);for(let n=0;n<6;n++)for(const x of r.players)x.hand.push(d.pop());r.round=(r.round||1)+1;r.turn=(r.round-1)%r.players.length;r.pile=[];r.claim=null;r.last=null;r.winner=null;r.started=true;r.notice=`Партия ${r.round} началась заново. Первый ход у ${r.players[r.turn].name}.`;r.version++;record(r,{type:'restart',actorId:p.id,actorName:p.name,round:r.round,text:r.notice});await saveRooms();return json(res,200,view(r,p.id));
     }
     if(!r.started||r.winner)return fail(res,'Сейчас нельзя выполнить ход');
     const idx=r.players.indexOf(p);if(idx!==r.turn)return fail(res,'Сейчас ход другого игрока');
