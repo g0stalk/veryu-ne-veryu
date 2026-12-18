@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=angel-devil-v2">
   <title>Верю не верю</title>
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./ui.css?v=main-menu-v2">
+  <link rel="stylesheet" href="./ui.css?v=main-menu-v3">
 </head>
 <body>
   <div id="menuBackdrop" class="menu-backdrop" aria-hidden="true">
@@ -85,6 +85,7 @@
       <p>Выберите, как будут работать эффекты в игре.</p>
       <div class="menu-setting-row"><span><strong>Анимации</strong><small>Движение карт и подсветка действий</small></span><input id="menuAnimationsToggle" type="checkbox" aria-label="Анимации"></div>
       <div class="menu-setting-row"><span><strong>Звуки</strong><small>Короткие сигналы после ходов</small></span><input id="menuSoundsToggle" type="checkbox" aria-label="Звуки"></div>
+      <label class="menu-setting-row intensity-row"><span><strong>Интенсивность эффектов</strong><small>Насколько заметными будут анимации</small></span><select id="menuAnimationIntensity" aria-label="Интенсивность анимаций"><option value="calm">Спокойно</option><option value="standard">Стандартно</option><option value="vivid">Ярко</option></select></label>
       <button id="backFromSettingsBtn" class="back-link">← Назад в меню</button>
     </section>
 
@@ -115,7 +116,7 @@
     </section>
 
     <section id="game" class="hidden">
-      <div id="settingsPanel" class="settings panel hidden"><label><input id="animationsToggle" type="checkbox"> Анимации</label><label><input id="soundsToggle" type="checkbox"> Звуки</label></div>
+      <div id="settingsPanel" class="settings panel hidden"><label><input id="animationsToggle" type="checkbox"> Анимации</label><label><input id="soundsToggle" type="checkbox"> Звуки</label><label class="intensity-setting"><span>Эффекты</span><select id="animationIntensity" aria-label="Интенсивность анимаций"><option value="calm">Спокойно</option><option value="standard">Стандартно</option><option value="vivid">Ярко</option></select></label></div>
       <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
       <div class="gamebar"><div class="roomtag"><span class="eyebrow">СТОЛ</span><b id="gameCode"></b></div><div id="turnBadge" class="badge"></div></div>
       <div class="table"><div class="table-shine"></div><div class="seats" id="players"></div><div class="center"><div id="claimText" class="claim"></div><div class="pile-area"><div class="pile-back"></div><div class="pile"><strong id="pileCount">0</strong><span>карт в стопке</span></div></div><div id="reveal" class="reveal hidden"></div><div id="status" class="status"></div><div id="history" class="history"></div></div><div class="table-footer"><span>♣</span> ВЕРЮ НЕ ВЕРЮ <span>♣</span></div></div>
@@ -124,6 +125,6 @@
 
     <div id="toast" class="toast"></div>
   </main>
-  <script src="./app.js?v=main-menu-v1"></script>
+  <script src="./app.js?v=main-menu-v2"></script>
 </body>
 </html>

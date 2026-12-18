@@ -225,3 +225,48 @@ body.menu-open .menu-backdrop{opacity:.48}
  .extra-11{left:48vw;top:44vh}.extra-12{right:48vw;top:44vh}
  .extra-13{left:23vw;bottom:-16vh}.extra-14{right:23vw;bottom:-15vh}
 }
+
+/* Motion pack: deal, handoff, reveal, screens, and victory. */
+:root{--motion-short:420ms;--motion-medium:560ms;--motion-long:850ms}
+body.motion-calm{--motion-short:300ms;--motion-medium:420ms;--motion-long:660ms}
+body.motion-standard{--motion-short:420ms;--motion-medium:560ms;--motion-long:850ms}
+body.motion-vivid{--motion-short:560ms;--motion-medium:760ms;--motion-long:1120ms}
+.screen-enter{animation:screen-arrival var(--motion-medium) cubic-bezier(.2,.8,.25,1) both}
+@keyframes screen-arrival{0%{opacity:0;transform:translateY(12px) scale(.985);filter:blur(2px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.hand .card{transition:transform var(--motion-short) cubic-bezier(.2,.8,.25,1),box-shadow var(--motion-short) ease,filter var(--motion-short) ease}
+.hand .card.selected,.hand .card.selected:hover{transform:translateY(-16px);box-shadow:0 12px 22px #000b,0 0 0 3px #f2d47c66;filter:brightness(1.05);z-index:3}
+.hand .card:hover:not(.selected){transform:translateY(-7px)}
+.player.seat.turn-arrive{animation:turn-pass-glow var(--motion-long) cubic-bezier(.2,.8,.25,1)}
+.turn-badge-arrive{animation:turn-badge-pop var(--motion-medium) cubic-bezier(.2,.8,.25,1)}
+@keyframes turn-pass-glow{0%,100%{filter:none;box-shadow:0 3px 7px #082b1c99}25%,55%{filter:brightness(1.65);box-shadow:0 0 0 5px #f2d47c45,0 0 28px #e6c45ecc,0 3px 9px #09291e}}
+@keyframes turn-badge-pop{0%{transform:scale(.88);filter:brightness(.85)}45%{transform:scale(1.12);filter:brightness(1.5)}100%{transform:scale(1);filter:none}}
+.turn-token{position:absolute;z-index:110;width:30px;height:30px;display:grid;place-items:center;border:1px solid #fff0b0;border-radius:50%;background:radial-gradient(circle,#fff4c8,#d4ad4b);color:#67451c;font-size:17px;font-weight:900;box-shadow:0 0 20px #f7d96abf,0 3px 8px #0008;pointer-events:none}
+.fx-deal{background:repeating-linear-gradient(45deg,#315b48 0 4px,#f2d98c 4px 5px,#315b48 5px 9px);border-color:#f7e6a8;box-shadow:0 8px 20px #071b12c9,0 0 10px #f0d47a55}
+.pile-area.deal-shuffle{animation:deal-shuffle var(--motion-long) ease-in-out}
+@keyframes deal-shuffle{0%,100%{transform:translateY(0) rotate(0)}22%{transform:translate(-5px,-5px) rotate(-7deg)}45%{transform:translate(5px,-8px) rotate(7deg)}68%{transform:translate(-3px,-3px) rotate(-4deg)}85%{transform:translateY(-2px) rotate(2deg)}}
+.deal-arrive{animation:deal-seat-flash var(--motion-long) ease-out}
+@keyframes deal-seat-flash{0%,100%{filter:none}35%{filter:brightness(1.55);box-shadow:0 0 0 4px #f0d47b30,0 0 22px #e6c45e6e}}
+.reveal-card{animation:reveal-card-enter var(--motion-medium) cubic-bezier(.16,.76,.25,1) both;animation-delay:var(--reveal-delay,0ms);transform-origin:center bottom}
+@keyframes reveal-card-enter{0%{opacity:0;transform:translateY(18px) rotate(-8deg) scale(.72);filter:brightness(1.6)}70%{opacity:1;transform:translateY(-3px) rotate(2deg) scale(1.05)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1);filter:none}}
+.table.winner-celebration{box-shadow:inset 0 0 0 2px #e7ca78,inset 0 0 52px #caa34d55,0 0 26px #e6c45e66,0 13px 20px #0008}
+.player.seat.winner{border-color:#f5dc8e;background:linear-gradient(145deg,#655331,#312d20);box-shadow:0 0 0 3px #f1d47b40,0 0 24px #e4c15c9c,0 3px 9px #09291e}
+.player.seat.winner .avatar{box-shadow:0 0 0 3px #ffe79688,0 0 18px #f7da77}
+.winner-label{position:absolute;z-index:9;left:50%;top:-19px;transform:translateX(-50%);padding:4px 9px;border:1px solid #fff0b0;border-radius:14px;background:linear-gradient(#f7e5a1,#c69c49);color:#342719;font:900 9px 'Trebuchet MS',Arial,sans-serif;letter-spacing:1px;white-space:nowrap;box-shadow:0 3px 12px #0009;animation:winner-label-enter var(--motion-short) cubic-bezier(.2,.8,.25,1) both}
+@keyframes winner-label-enter{0%{opacity:0;transform:translate(-50%,8px) scale(.72)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+.fx-win-card{display:grid;place-items:center;padding:0;border-color:#fff1b7;background:linear-gradient(145deg,#fff8df,#d9bd6c);box-shadow:0 8px 19px #07170fd9,0 0 14px #f5d87580}
+.fx-win-card:after{content:'✦';color:#9e3641;font:28px Georgia,serif;text-shadow:0 1px #fff}
+.winner-spark{position:absolute;z-index:111;color:#ffe58a;font-size:19px;font-weight:900;text-shadow:0 0 9px #fff0a3,0 0 18px #f2ce5a;pointer-events:none}
+#settingsPanel{flex-wrap:wrap;max-width:min(620px,calc(100vw - 24px))}
+#settingsPanel .intensity-setting{display:flex;align-items:center;gap:7px}
+#settingsPanel .intensity-setting span{color:#f0e5c7;font-size:12px}
+#settingsPanel select,.menu-setting-row select{min-height:36px;padding:7px 10px;border:1px solid #927849;border-radius:8px;background:#1a211b;color:#f5e8c1;font:700 12px 'Trebuchet MS',Arial,sans-serif}
+.menu-setting-row.intensity-row{cursor:pointer;display:flex;margin:10px 0}
+.menu-setting-row.intensity-row select{flex:0 0 auto;min-width:130px}
+@media(max-width:700px){
+ .hand .card.selected,.hand .card.selected:hover{transform:translateY(-12px)}
+ #settingsPanel{left:0;right:0;gap:10px;justify-content:center}
+ #settingsPanel .intensity-setting{width:100%;justify-content:space-between}
+ .menu-setting-row.intensity-row{align-items:flex-start;flex-direction:column}
+ .menu-setting-row.intensity-row select{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.screen-enter,.turn-arrive,.turn-badge-arrive,.deal-shuffle,.deal-arrive,.reveal-card,.winner-label{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
