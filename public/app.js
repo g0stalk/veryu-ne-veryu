@@ -416,58 +416,99 @@ async function refresh(){
   finally{clearTimeout(timer);if(serial===sessionNumber)connecting=false}
 }
 function drawSeats(s){
+  const multi=s.players.length>=3,ended=!!s.winner
+  const queue=ended?[]:roundRules.queue(s.players,s.turn).filter(p=>p.count>0)
+  const order=$('#turnOrder')
+  order.hidden=!multi||ended||!queue.length
+  if(!order.hidden){
+    const labels=queue.map(p=>p.id===s.me?'Вы':p.name)
+    order.innerHTML='<span class="order-heading">По кругу</span><ol aria-label="Очередь ходов">'+
+      labels.map((name,i)=>`<li ${i?'':'aria-current="step"'}><span title="${esc(name)}">${esc(name)}</span></li>`).join('')+'</ol>'
+  }else order.replaceChildren()
   $('#players').innerHTML=s.players.map((p,i)=>{
-    const active=i===s.turn&&!s.winner&&!p.surrendered&&!p.left
-    const label=p.left?'Вышел':p.surrendered?'Сдался':s.winner===p.id?'Победа':!p.online?'Нет связи':active?'Ходит':p.id===s.me?'Это вы':'За столом'
+    const active=i===s.turn&&!ended&&roundRules.playing(p)
+    const waiting=!ended&&s.last?.playerId===p.id&&!p.count&&roundRules.playing(p)
+    const position=queue.indexOf(p)
+    const loser=p.id===s.loser
+    const victory=ended&&p.id===s.winner&&(!multi||s.endReason==='surrender')
+    let label=p.id===s.me?'Это вы':'За столом'
+    if(loser)label=s.endReason==='surrender'?'Сдался':'Проигрыш'
+    else if(victory)label='Победа'
+    else if(p.place)label=p.place+'-е место'
+    else if(p.surrendered)label='Сдался'
+    else if(p.left)label='Вышел'
+    else if(!p.online)label='Нет связи'
+    else if(waiting)label='Ждёт ответа'
+    else if(active)label=s.last?'Отвечает':'Ходит'
+    else if(multi&&position===1)label='Далее по кругу'
+    else if(multi&&position>1)label=(position+1)+'-й по кругу'
     const bubble=active&&p.online?'<span class="thinking-bubble" aria-hidden="true"><i></i><i></i><i></i></span>':''
-    return `<div class="player seat ${active?'active':''} ${p.id===s.me?'local':''} ${!p.online?'offline':''} ${p.surrendered?'surrendered':''} ${p.left?'left':''} ${s.winner===p.id?'winner':''}" data-player-id="${esc(p.id)}">
+    const classes=['player seat',active&&'active',p.id===s.me&&'local',!p.online&&'offline',
+      p.surrendered&&'surrendered',p.left&&'left',victory&&'winner',loser&&'loser',
+      p.place&&'finished',multi&&position===1&&'up-next'].filter(Boolean).join(' ')
+    const count=p.place?'✓':p.left||p.surrendered?'–':p.count
+    return `<div class="${classes}" data-player-id="${esc(p.id)}">
       <div class="avatar">${avatarIcon(p.icon)}${bubble}</div><div class="seat-details"><strong title="${esc(p.name)}">${esc(p.name)}</strong><small>${label}</small></div>
-      <span class="mini-hand" aria-label="Карт на руках ${p.count}">${p.count}</span></div>`
+      <span class="mini-hand" aria-label="Карт на руках ${p.count}">${count}</span></div>`
   }).join('')
 }
 function mySeat(){return state.players.find(p=>p.id===state.me)}
-function isMyTurn(){return state&&!state.winner&&!mySeat()?.surrendered&&!mySeat()?.left&&state.players[state.turn]?.id===state.me}
+function isMyTurn(){return state&&!state.winner&&state.players[state.turn]?.id===state.me&&roundRules.playing(mySeat())}
 function mustAnswer(){return !!state.last && state.players.some(p=>p.id===state.last.playerId&&!p.count)}
+const claimText=event=>roundRules.phrase(event.claim,event.claimCount??event.cards?.length??(event.type==='play'?event.count:undefined))
 function renderStatus(s){
   const event=s.lastAction||{},who=event.actorName
+  const current=s.players[s.turn],nextName=current.id===s.me?'Вы':current.name
   let kicker='',title='',detail='',note=''
   if(event.takerId){
     const checked=event.type==='check',honest=event.result==='honest'
     kicker=(checked?'Проверка':'Верю')+' · '+(honest?'Правда':'Блеф')
     title=event.takerId===s.me?'Вы берёте стопку':event.takerName+' берёт стопку'
     detail='+'+handCountLabel(event.count)+' · пропуск хода'
-    note=who+' → '+event.targetName+' · '+event.claim
-  }else if(event.type==='play'){
+    note=event.place?event.targetName+' · '+event.place+'-е место':event.targetName+' · '+claimText(event)
+    if(s.players.length>=3&&!s.winner)note+=' · '+(isMyTurn()?'Ваш ход':'Ходит '+nextName)
+  }else if(s.last){
+    const author=s.players.find(p=>p.id===s.last.playerId)
     kicker=event.mode==='support'?'Поддержка':'Заявка'
-    title=event.claim+' × '+event.count
-    detail=event.actorId===s.me?'Вы выложили '+cardCount(event.count):who+' выкладывает '+cardCount(event.count)
+    title=roundRules.phrase(s.last.claim,s.last.count)
+    detail=author.id===s.me?'Вы выложили '+cardCount(s.last.count):author.name+' выкладывает '+cardCount(s.last.count)
     if(mustAnswer())note='Последние карты. Можно только поверить или проверить.'
+    else if(s.players.length>=3)note=isMyTurn()?'Ваш ответ':'Отвечает '+nextName
   }else if(event.type==='surrender'){
     kicker='Сдача'
     title=who+' выходит из партии'
+    detail=isMyTurn()?'Ваш ход':'Ходит '+nextName
   }else{
     kicker=training?'Тренировка':'Новая раздача'
-    title=isMyTurn()?'Ваш первый ход':'Первый ход · '+s.players[s.turn].name
+    title=isMyTurn()?'Ваш первый ход':'Первый ход · '+current.name
     detail=isMyTurn()?'Выберите карты и объявите значение':'У каждого по 6 карт'
   }
   if(s.winner){
-    const prev=title
-    title=s.winner===s.me?'Вы победили!':'Победа · '+s.players.find(p=>p.id===s.winner)?.name
-    detail=prev+(event.count?' · +'+event.count:'')
+    const loser=s.players.find(p=>p.id===s.loser)
+    kicker='Партия окончена'
+    if(!loser){
+      title=s.winner===s.me?'Вы победили!':'Победа · '+s.players.find(p=>p.id===s.winner)?.name
+      note=''
+    }else{
+      title=loser.id===s.me?'Вы проиграли':s.players.length===2&&s.winner===s.me?'Вы победили!':'Проигравший — '+loser.name
+      detail=s.endReason==='surrender'?loser.name+' сдаётся':loser.name+' · '+handCountLabel(loser.count)+' на руках'
+      note=event.takerId?(event.type==='check'?'Проверка':'Верю')+' · '+claimText(event)+' · '+(event.result==='bluff'?'блеф':'правда'):''
+    }
   }
   $('#status').innerHTML=`<span class="status-kicker ${event.result==='bluff'?'is-bluff':''}">${esc(kicker)}</span>
     <strong class="status-main">${esc(title)}</strong>
     ${detail?`<span class="status-detail">${esc(detail)}</span>`:''}
     ${note?`<span class="status-note">${esc(note)}</span>`:''}`
 }
-
 function renderHistory(items){
   $('#history').innerHTML='<ol>'+items.map(x=>{
     const time=new Date(x.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})
-    const opened=x.type==='check'&&x.cards?x.cards.map(c=>(rankGlyph[c.rank]||c.rank)+c.suit).join('  '):''
+    const opened=x.type==='check'&&x.cards?x.cards.map(c=>roundRules.phrase(c.rank)+c.suit).join(' · '):''
     let text=x.text
-    if(x.type==='play')text=x.actorName+' · '+(x.mode==='support'?'Поддержка':'Заявка')+' · '+x.claim+' × '+x.count
-    if(x.takerName)text=x.actorName+' · '+(x.type==='check'?'Проверить':'Верю')+' · '+x.claim+' · '+(x.result==='bluff'?'блеф':'правда')+' → '+x.takerName+' +'+x.count
+    if(x.type==='play')text=x.actorName+' · '+(x.mode==='support'?'Поддержка':'Заявка')+' · '+claimText(x)
+    if(x.takerName)text=x.actorName+' · '+(x.type==='check'?'Проверить':'Верю')+' · '+claimText(x)+' · '+(x.result==='bluff'?'блеф':'правда')+' → '+x.takerName+' +'+handCountLabel(x.count)
+    if(x.place)text+=' · '+x.targetName+' занимает '+x.place+'-е место'
+    if(x.loserName)text+=' · Проигравший — '+x.loserName
     return `<li><time>${esc(time)}</time>${esc(text)}${opened?`<br><b>${esc(opened)}</b>`:''}</li>`
   }).join('')+'</ol>'
 }
@@ -542,30 +583,33 @@ $('#sortBtn').onclick=()=>{
 }
 function drawControls(){
   const box=$('#controls'),me=mySeat(),n=selected.size
-  $('#exitBtn').hidden=!!(state.winner||me.surrendered||me.left)
+  const spectating=!roundRules.playing(me)
+  $('#exitBtn').hidden=!!state.winner||spectating
+  $('#handHeader').hidden=spectating
   $('#exitBtn').innerHTML=icon('leave')+(training?'Выйти в меню':'Сдаться')
-  if(state.winner||me.surrendered||me.left){
+  if(state.winner||spectating){
     const restart=state.winner&&!me.surrendered&&!me.left&&state.players.filter(p=>!p.surrendered&&!p.left).length>=2
-    box.innerHTML=`${!state.winner?'<p class="waiting-tools">Вы наблюдаете за игрой</p>':''}<div class="choices">${restart?'<button class="primary" data-action="restart">Сыграть заново</button>':''}<button class="secondary" data-action="exit">В меню</button></div>`
+    const message=me.place?'У вас '+me.place+'-е место. Вы наблюдаете за игрой.':'Вы наблюдаете за игрой'
+    box.innerHTML=`${!state.winner?`<p class="waiting-tools">${message}</p>`:''}<div class="choices">${restart?'<button class="primary" data-action="restart">Сыграть заново</button>':''}<button class="secondary" data-action="exit">В меню</button></div>`
   }else if(!isMyTurn()){
     box.innerHTML='<div class="waiting-tools">'+(training?'Бот обдумывает ход…':'Ходит '+esc(state.players[state.turn].name))+'</div>'
   }else{
     const reply=!!state.claim,rank=state.claim||claim
     const canGroup=rank&&state.hand.some(c=>c.rank===rank&&!selected.has(c.id))
     const selection=n?`<b>${selectedLabel(n)}</b>`+(reply?'':'<span class="rank-hint"> · Что объявить?</span>'):reply?'Выберите карты для поддержки':'Выберите карты в руке'
-    const tools=`<div class="hand-tools"><span>${selection}</span>${canGroup?`<button data-action="group">Все «${esc(rank)}»</button>`:''}</div>`
+    const tools=`<div class="hand-tools"><span>${selection}</span>${canGroup?`<button data-action="group">Все · ${esc(roundRules.phrase(rank,state.hand.filter(c=>c.rank===rank).length))}</button>`:''}</div>`
     if(reply){
       const forced=mustAnswer()
       box.innerHTML=`${forced?'<p class="waiting-tools">Соперник выложил последние карты</p>':tools}
         <div class="choices">
           <button data-action="believe" class="believe">Верю</button>
           <button data-action="challenge" class="danger">Проверить</button>
-          ${forced?'':`<button id="supportBtn" class="primary" data-action="play" ${n?'':'disabled'}>Поддержать${n?' · '+n:''}</button>`}
+          ${forced?'':`<button id="supportBtn" class="primary" data-action="play" ${n?'':'disabled'}>Поддержать${n?' · '+esc(roundRules.phrase(rank,n)):''}</button>`}
         </div>`
     }else{
-      const options=ranks.map((r,i)=>`<button aria-label="${r}" title="${r}" aria-pressed="${r===claim}" data-rank="${i}">${rankGlyph[r]||r}</button>`).join('')
+      const options=ranks.map((r,i)=>`<button aria-label="${roundRules.phrase(r)}" title="${roundRules.phrase(r)}" aria-pressed="${r===claim}" data-rank="${i}">${rankGlyph[r]||r}</button>`).join('')
       box.innerHTML=`${tools}<div class="rank-list" role="group" aria-label="Объявить значение">${options}</div>
-        <button data-action="lead" class="primary full" ${n&&claim?'':'disabled'}>${n?'Выложить · '+esc(claim)+' × '+n:'Выберите карты'}</button>`
+        <button data-action="lead" class="primary full" ${n&&claim?'':'disabled'}>${n?'Выложить · '+esc(roundRules.phrase(claim,n)):'Выберите карты'}</button>`
     }
   }
   if(busy)box.querySelectorAll('button').forEach(b=>b.disabled=true)
@@ -600,7 +644,7 @@ function render(next){
   const me=mySeat()
   if(sheet.open&&!$('#confirmExit').hidden&&next.winner)sheet.close()
   $('#gameCode').textContent=training?'С ботом':'Стол '+next.code
-  $('#turnBadge').textContent=next.winner?'Игра окончена':me.surrendered?'Зритель':isMyTurn()?'Ваш ход':'Ходит '+next.players[next.turn].name
+  $('#turnBadge').textContent=next.winner?'Игра окончена':me.place?me.place+'-е место':me.surrendered?'Зритель':isMyTurn()?(next.last?'Ваш ответ':'Ваш ход'):(next.last?'Отвечает ':'Ходит ')+next.players[next.turn].name
   $('#turnBadge').classList.toggle('waiting',!isMyTurn()&&!next.winner)
   $('#pileCount').textContent=next.pile
   drawSeats(next)
@@ -660,11 +704,11 @@ $('#practiceBtn').onclick=()=>{
 }
 function pulsePickup(target,count,isLocal){target.classList.remove('receiving-cards');void target.offsetWidth;target.classList.add('receiving-cards');setTimeout(()=>target.classList.remove('receiving-cards'),1250);const note=document.createElement('span');note.className='pickup-note';note.textContent='+'+handCountLabel(count);target.append(note);setTimeout(()=>note.remove(),1450);if(isLocal){const hand=$('#hand');hand.classList.remove('hand-received');void hand.offsetWidth;hand.classList.add('hand-received');setTimeout(()=>hand.classList.remove('hand-received'),1100)}}
 function flyCards(from,to,count,kind){const layer=$('#fxLayer');if(!layer||!to||!count)return;const fromRect=(from||$('#hand')).getBoundingClientRect(),toRect=to.getBoundingClientRect(),start={x:fromRect.left+fromRect.width/2,y:fromRect.top+fromRect.height/2},end={x:toRect.left+toRect.width/2,y:toRect.top+toRect.height/2},total=Math.min(8,Math.max(1,count)),arc=Math.min(75,Math.max(38,Math.abs(end.x-start.x)*.09));for(let i=0;i<total;i++){const card=document.createElement('i'),spread=(i-(total-1)/2)*8,rotation=(i-(total-1)/2)*8;card.className=`fx-card ${kind==='deal'?'fx-deal':kind==='play'?'fx-play':'fx-pickup'}`;card.style.left=`${start.x}px`;card.style.top=`${start.y}px`;layer.append(card);const midX=start.x+(end.x-start.x)*.55,midY=start.y+(end.y-start.y)*.55-arc;card.animate([{left:`${start.x+spread/4}px`,top:`${start.y+spread/5}px`,transform:`translate(-50%,-50%) rotate(${rotation}deg) scale(.78)`,opacity:.98,offset:0},{left:`${midX+spread}px`,top:`${midY+spread/3}px`,transform:`translate(-50%,-50%) rotate(${rotation+12}deg) scale(1.05)`,opacity:1,offset:.55},{left:`${end.x+spread}px`,top:`${end.y+spread/2}px`,transform:`translate(-50%,-50%) rotate(${rotation+20}deg) scale(.65)`,opacity:.15,offset:1}],{duration:(590+i*45)*motionMultiplier(),delay:i*70,easing:'cubic-bezier(.18,.72,.26,1)',fill:'both'}).onfinish=()=>card.remove()}}
-function renderReveal(event){const box=$('#reveal');if(!event||event.type!=='check'||!event.cards?.length){box.classList.add('hidden');box.innerHTML='';return}const result=event.result==='bluff'?'Блеф раскрыт':'Карты были честными';const cards=event.cards.map((c,index)=>{const style='style="--reveal-delay:'+(Math.min(index*115,730))+'ms"';return c.rank==='Джокер'?'<div class="revealed-card revealed-joker reveal-card" '+style+'>'+jokerIcon()+'</div>':'<div class="revealed-card '+(c.suit==='♥'||c.suit==='♦'?'red':'')+' reveal-card" '+style+'><b>'+(rankGlyph[c.rank]||esc(c.rank))+'</b><span>'+esc(c.suit||'✦')+'</span></div>'}).join('');box.innerHTML='<div class="reveal-title">'+result+' · заявлено «'+esc(event.claim)+'»</div><div class="reveal-cards">'+cards+'</div>';box.classList.remove('hidden')}
-function animateTransition(previous,current){const event=current.lastAction;if(prefs.sounds)playSound(event,current.winner);if(!canAnimate())return;const actorId=event?.actorId||previous.players[previous.turn]?.id,actor=document.querySelector('.seat[data-player-id="'+actorId+'"]');if(actor){actor.classList.remove('action-actor');void actor.offsetWidth;actor.classList.add('action-actor');if(event?.type==='surrender')actor.classList.add('surrendered-arrive');setTimeout(()=>actor.classList.remove('action-actor','surrendered-arrive'),850)}const status=$('#status');status.classList.remove('action-arrive');void status.offsetWidth;status.classList.add('action-arrive');setTimeout(()=>status.classList.remove('action-arrive'),850);if(!current.winner&&current.turn!==previous.turn)animateTurnPass(previous,current);if((event?.type==='check'||event?.type==='resolution')&&event.takerId){const taker=current.players.find(p=>p.id===event.takerId),seat=document.querySelector('.seat[data-player-id="'+event.takerId+'"]'),target=event.takerId===current.me?$('.handbox'):seat;if(taker&&target){flyCards($('.pile-area'),target,Math.min(7,Math.max(1,event.count||previous.pile)),'pickup');pulsePickup(target,event.count||previous.pile,event.takerId===current.me);$('.pile-area').classList.remove('pile-lift');void $('.pile-area').offsetWidth;$('.pile-area').classList.add('pile-lift');setTimeout(()=>$('.pile-area').classList.remove('pile-lift'),900)}}else if(event?.type==='play'&&current.pile>previous.pile){const from=event.actorId===current.me?$('#hand'):document.querySelector('.seat[data-player-id="'+event.actorId+'"]');flyCards(from||$('.handbox'),$('.pile-area'),Math.min(5,event.count||1),'play')}if(event?.type==='check'){$('#reveal').classList.remove('hidden');$('#reveal').classList.add('reveal-arrive');setTimeout(()=>$('#reveal').classList.remove('reveal-arrive'),1200)}if(current.winner&&current.winner!==previous.winner)animateVictory(current)}
+function renderReveal(event){const box=$('#reveal');if(!event||event.type!=='check'||!event.cards?.length){box.classList.add('hidden');box.innerHTML='';return}const result=event.result==='bluff'?'Блеф раскрыт':'Карты были честными';const cards=event.cards.map((c,index)=>{const style='style="--reveal-delay:'+(Math.min(index*115,730))+'ms"';return c.rank==='Джокер'?'<div class="revealed-card revealed-joker reveal-card" '+style+'>'+jokerIcon()+'</div>':'<div class="revealed-card '+(c.suit==='♥'||c.suit==='♦'?'red':'')+' reveal-card" '+style+'><b>'+(rankGlyph[c.rank]||esc(c.rank))+'</b><span>'+esc(c.suit||'✦')+'</span></div>'}).join('');box.innerHTML='<div class="reveal-title">'+result+' · заявлено «'+esc(claimText(event))+'»</div><div class="reveal-cards">'+cards+'</div>';box.classList.remove('hidden')}
+function animateTransition(previous,current){const event=current.lastAction;if(prefs.sounds)playSound(event,current.winner&&current.loser!==current.me);if(!canAnimate())return;const actorId=event?.actorId||previous.players[previous.turn]?.id,actor=document.querySelector('.seat[data-player-id="'+actorId+'"]');if(actor){actor.classList.remove('action-actor');void actor.offsetWidth;actor.classList.add('action-actor');if(event?.type==='surrender')actor.classList.add('surrendered-arrive');setTimeout(()=>actor.classList.remove('action-actor','surrendered-arrive'),850)}const status=$('#status');status.classList.remove('action-arrive');void status.offsetWidth;status.classList.add('action-arrive');setTimeout(()=>status.classList.remove('action-arrive'),850);if(!current.winner&&current.turn!==previous.turn)animateTurnPass(previous,current);if((event?.type==='check'||event?.type==='resolution')&&event.takerId){const taker=current.players.find(p=>p.id===event.takerId),seat=document.querySelector('.seat[data-player-id="'+event.takerId+'"]'),target=event.takerId===current.me?$('.handbox'):seat;if(taker&&target){flyCards($('.pile-area'),target,Math.min(7,Math.max(1,event.count||previous.pile)),'pickup');pulsePickup(target,event.count||previous.pile,event.takerId===current.me);$('.pile-area').classList.remove('pile-lift');void $('.pile-area').offsetWidth;$('.pile-area').classList.add('pile-lift');setTimeout(()=>$('.pile-area').classList.remove('pile-lift'),900)}}else if(event?.type==='play'&&current.pile>previous.pile){const from=event.actorId===current.me?$('#hand'):document.querySelector('.seat[data-player-id="'+event.actorId+'"]');flyCards(from||$('.handbox'),$('.pile-area'),Math.min(5,event.count||1),'play')}if(event?.type==='check'){$('#reveal').classList.remove('hidden');$('#reveal').classList.add('reveal-arrive');setTimeout(()=>$('#reveal').classList.remove('reveal-arrive'),1200)}if(current.winner&&current.winner!==previous.winner&&current.loser!==current.me)animateVictory(current)}
 function animateDeal(current){if(prefs.sounds)playSound({type:'start'},false);if(!canAnimate())return;const pile=$('.pile-area'),spacing=Math.round(250*motionMultiplier());pile.classList.remove('deal-shuffle');void pile.offsetWidth;pile.classList.add('deal-shuffle');setTimeout(()=>pile.classList.remove('deal-shuffle'),1100);current.players.forEach((p,index)=>{const target=p.id===current.me?$('.handbox'):document.querySelector('.seat[data-player-id="'+p.id+'"]');if(!target)return;setTimeout(()=>{if(state!==current||!canAnimate())return;flyCards(pile,target,6,'deal');target.classList.remove('deal-arrive');void target.offsetWidth;target.classList.add('deal-arrive');setTimeout(()=>target.classList.remove('deal-arrive'),1000)},index*spacing)})}
 function animateTurnPass(previous,current){const fromId=previous.players[previous.turn]?.id,toId=current.players[current.turn]?.id;if(!fromId||!toId||fromId===toId)return;const from=document.querySelector('.seat[data-player-id="'+fromId+'"]'),to=document.querySelector('.seat[data-player-id="'+toId+'"]'),layer=$('#fxLayer'),badge=$('#turnBadge');if(to){to.classList.remove('turn-arrive');void to.offsetWidth;to.classList.add('turn-arrive');setTimeout(()=>to.classList.remove('turn-arrive'),1000)}badge.classList.remove('turn-badge-arrive');void badge.offsetWidth;badge.classList.add('turn-badge-arrive');setTimeout(()=>badge.classList.remove('turn-badge-arrive'),850);if(!from||!to||!layer)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),token=document.createElement('span'),duration=Math.round(720*motionMultiplier());token.className='turn-token';token.textContent='✦';token.style.left=(a.left+a.width/2)+'px';token.style.top=(a.top+a.height/2)+'px';layer.append(token);token.animate([{left:(a.left+a.width/2)+'px',top:(a.top+a.height/2)+'px',transform:'translate(-50%,-50%) scale(.45)',opacity:0,offset:0},{left:((a.left+b.left+a.width+b.width)/4)+'px',top:(Math.min(a.top,b.top)-36)+'px',transform:'translate(-50%,-50%) scale(1.15)',opacity:1,offset:.5},{left:(b.left+b.width/2)+'px',top:(b.top+b.height/2)+'px',transform:'translate(-50%,-50%) scale(.75)',opacity:0,offset:1}],{duration:duration,easing:'cubic-bezier(.2,.8,.25,1)'}).onfinish=()=>token.remove()}
-function animateVictory(current){const winner=current.players.find(p=>p.id===current.winner),seat=winner&&document.querySelector('.seat[data-player-id="'+winner.id+'"]'),from=$('.pile-area'),layer=$('#fxLayer'),tableNode=$('.table');if(tableNode){tableNode.classList.remove('winner-flash');void tableNode.offsetWidth;tableNode.classList.add('winner-flash','winner-celebration');setTimeout(()=>tableNode.classList.remove('winner-flash','winner-celebration'),1600)}if(seat){const label=document.createElement('span');label.className='winner-label';label.textContent='ПОБЕДА';seat.append(label);setTimeout(()=>label.remove(),4200)}if(!from||!layer)return;const origin=from.getBoundingClientRect(),table=tableNode.getBoundingClientRect(),cx=table.left+table.width/2,cy=table.top+table.height/2,count=prefs.animationIntensity==='vivid'?19:prefs.animationIntensity==='calm'?9:14;for(let i=0;i<5;i++){const card=document.createElement('i'),spread=(i-2)*27;card.className='fx-card fx-win-card';card.style.left=(origin.left+origin.width/2)+'px';card.style.top=(origin.top+origin.height/2)+'px';layer.append(card);card.animate([{left:(origin.left+origin.width/2)+'px',top:(origin.top+origin.height/2)+'px',transform:'translate(-50%,-50%) scale(.35) rotate(0deg)',opacity:0},{left:(cx+spread*.55)+'px',top:(cy-40)+'px',transform:'translate(-50%,-50%) scale(1.05) rotate('+(spread*.4)+'deg)',opacity:1,offset:.58},{left:(cx+spread)+'px',top:(cy-34-Math.abs(i-2)*6)+'px',transform:'translate(-50%,-50%) scale(1) rotate('+(spread*.55)+'deg)',opacity:1}],{duration:Math.round(820*motionMultiplier()),delay:i*55,easing:'cubic-bezier(.18,.72,.26,1)',fill:'both'}).onfinish=()=>setTimeout(()=>card.remove(),800)}for(let i=0;i<count;i++){const spark=document.createElement('i'),rect=(seat||$('.center')).getBoundingClientRect(),angle=(Math.PI*2*i/count),distance=55+(i%4)*23;spark.className='winner-spark';spark.textContent=i%3===0?'✦':'•';spark.style.left=(rect.left+rect.width/2)+'px';spark.style.top=(rect.top+rect.height/2)+'px';layer.append(spark);spark.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{left:(rect.left+rect.width/2+Math.cos(angle)*distance)+'px',top:(rect.top+rect.height/2+Math.sin(angle)*distance)+'px',transform:'translate(-50%,-50%) scale(1.2)',opacity:1,offset:.25},{left:(rect.left+rect.width/2+Math.cos(angle)*(distance+34))+'px',top:(rect.top+rect.height/2+Math.sin(angle)*(distance+34))+'px',transform:'translate(-50%,-50%) scale(.2)',opacity:0}],{duration:Math.round(1100*motionMultiplier()),delay:i*18,easing:'ease-out'}).onfinish=()=>spark.remove()}}
+function animateVictory(current){const winner=current.players.length===2&&current.players.find(p=>p.id===current.winner),seat=winner&&document.querySelector('.seat[data-player-id="'+winner.id+'"]'),from=$('.pile-area'),layer=$('#fxLayer'),tableNode=$('.table');if(tableNode){tableNode.classList.remove('winner-flash');void tableNode.offsetWidth;tableNode.classList.add('winner-flash','winner-celebration');setTimeout(()=>tableNode.classList.remove('winner-flash','winner-celebration'),1600)}if(seat){const label=document.createElement('span');label.className='winner-label';label.textContent='ПОБЕДА';seat.append(label);setTimeout(()=>label.remove(),4200)}if(!from||!layer)return;const origin=from.getBoundingClientRect(),table=tableNode.getBoundingClientRect(),cx=table.left+table.width/2,cy=table.top+table.height/2,count=prefs.animationIntensity==='vivid'?19:prefs.animationIntensity==='calm'?9:14;for(let i=0;i<5;i++){const card=document.createElement('i'),spread=(i-2)*27;card.className='fx-card fx-win-card';card.style.left=(origin.left+origin.width/2)+'px';card.style.top=(origin.top+origin.height/2)+'px';layer.append(card);card.animate([{left:(origin.left+origin.width/2)+'px',top:(origin.top+origin.height/2)+'px',transform:'translate(-50%,-50%) scale(.35) rotate(0deg)',opacity:0},{left:(cx+spread*.55)+'px',top:(cy-40)+'px',transform:'translate(-50%,-50%) scale(1.05) rotate('+(spread*.4)+'deg)',opacity:1,offset:.58},{left:(cx+spread)+'px',top:(cy-34-Math.abs(i-2)*6)+'px',transform:'translate(-50%,-50%) scale(1) rotate('+(spread*.55)+'deg)',opacity:1}],{duration:Math.round(820*motionMultiplier()),delay:i*55,easing:'cubic-bezier(.18,.72,.26,1)',fill:'both'}).onfinish=()=>setTimeout(()=>card.remove(),800)}for(let i=0;i<count;i++){const spark=document.createElement('i'),rect=(seat||$('.center')).getBoundingClientRect(),angle=(Math.PI*2*i/count),distance=55+(i%4)*23;spark.className='winner-spark';spark.textContent=i%3===0?'✦':'•';spark.style.left=(rect.left+rect.width/2)+'px';spark.style.top=(rect.top+rect.height/2)+'px';layer.append(spark);spark.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{left:(rect.left+rect.width/2+Math.cos(angle)*distance)+'px',top:(rect.top+rect.height/2+Math.sin(angle)*distance)+'px',transform:'translate(-50%,-50%) scale(1.2)',opacity:1,offset:.25},{left:(rect.left+rect.width/2+Math.cos(angle)*(distance+34))+'px',top:(rect.top+rect.height/2+Math.sin(angle)*(distance+34))+'px',transform:'translate(-50%,-50%) scale(.2)',opacity:0}],{duration:Math.round(1100*motionMultiplier()),delay:i*18,easing:'ease-out'}).onfinish=()=>spark.remove()}}
 
 try{
   const savedAvatar=localStorage.getItem('vnv-avatar')

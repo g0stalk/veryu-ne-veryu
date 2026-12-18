@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061f1e">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>Верю не верю — карточная игра с друзьями</title>
-  <link rel="stylesheet" href="./ui.css?v=club-6">
+  <link rel="stylesheet" href="./ui.css?v=round-1">
 </head>
 <body>
   <div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div>
@@ -74,6 +74,7 @@
       </div>
       <div class="table">
         <div id="players" class="seats"></div>
+        <div id="turnOrder" class="turn-order" hidden></div>
         <div class="center">
           <div class="pile-area">
             <div class="pile-back"></div><div class="pile"><strong id="pileCount">0</strong><small>в стопке</small></div>
@@ -83,7 +84,7 @@
         <div id="reveal" class="reveal hidden"></div>
       </div>
       <section class="handbox">
-        <div class="handhead">
+        <div class="handhead" id="handHeader">
           <strong>Мои карты <span id="handCount"></span></strong>
           <button id="sortBtn" data-icon="sort" aria-pressed="false">Сортировать</button>
           <button id="clearSelection" disabled>Сбросить</button>
@@ -110,22 +111,29 @@
       <button id="shuffleBtn" class="secondary full" data-icon="shuffle">Перемешать фон</button>
     </div>
     <div id="rulesPage">
-      <p>Побеждает тот, кто первым избавится от всех карт и не заберёт стопку после ответа соперника.</p>
+      <p><strong>Проигрывает тот, кто последним остался с картами.</strong> Партия продолжается, пока у двух или более игроков есть карты.</p>
       <h3>Как ходить</h3>
-      <p>Играют 2–6 человек. Каждому раздают по 6 карт. В колоде 52 карты и 3 джокера. Первый игрок кладёт одну или несколько карт рубашкой вверх и объявляет одно значение, например «три дамы». Можно блефовать. Джокер заменяет любую карту.</p>
+      <p>Играют 2–6 человек. Каждому раздают по 6 карт. В колоде 52 карты и 3 джокера. Первый игрок кладёт одну или несколько карт рубашкой вверх и объявляет одно значение, например «3 дамы». Можно блефовать. Джокер заменяет любую карту.</p>
       <h3>Кто берёт всю стопку</h3>
       <p>Отвечает следующий игрок по кругу. Учитывается только последняя выложенная партия.</p>
       <table><thead><tr><th>Ваш ответ</th><th>Правда</th><th>Блеф</th></tr></thead>
       <tbody><tr><th>Верю</th><td>Соперник</td><td>Вы</td></tr><tr><th>Проверить</th><td>Вы</td><td>Соперник</td></tr></tbody></table>
-      <p>«Проверить» открывает последние карты всем. Тот, кто берёт стопку, пропускает ход. Следующим ходит игрок слева от него по порядку раздачи.</p>
+      <p>«Проверить» открывает последние карты всем. Тот, кто берёт стопку, пропускает ход. Следующим ходит ближайший участник по кругу после того, кто взял стопку.</p>
       <h3>Как поддержать</h3>
       <p>Добавьте свои карты с тем же объявленным значением. Блефовать можно и при поддержке. Ход переходит дальше. Если соперник выложил последние карты, остаётся только поверить или проверить.</p>
+      <h3>Очередь ходов</h3>
+      <p>Если играют трое или больше, стрелки показывают порядок от текущего игрока. При поддержке отвечает следующий по стрелке. После «Верю» или «Проверить» очередь пересчитывается.</p>
+      <p>Например, за столом Аня → Борис → Вика. Аня выложила карты, Борис проверил. Если стопку взяла Аня, ходит Борис. Если стопку взял Борис, ходит Вика.</p>
+      <h3>Как закончить партию</h3>
+      <p>Выложив последние карты, дождитесь ответа. Если стопка досталась вам, вы продолжаете играть. Если её забрал соперник, ваше место зафиксировано. Можно наблюдать за другими или выйти в меню.</p>
+      <p>Закончивших игру и сдавшихся пропускают. Когда остаётся один игрок с картами, он проигрывает. Если из двух последних игроков один сдаётся, проигрывает сдавшийся.</p>
     </div>
     <div id="history"></div>
     <div id="confirmExit"><p id="exitMessage"></p><div class="choices"><button id="cancelExit" class="secondary">Остаться</button><button class="danger" id="confirmBtn">Сдаться</button></div></div>
   </dialog>
   <div id="toast" role="status"></div>
-  <script src="./practice.js?v=club-5"></script>
-  <script src="./app.js?v=club-6"></script>
+  <script src="./round.js?v=round-1"></script>
+  <script src="./practice.js?v=round-1"></script>
+  <script src="./app.js?v=round-1"></script>
 </body>
 </html>

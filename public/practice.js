@@ -6,9 +6,9 @@ function practiceTable(icon) {
   ]
   let hands, pile, turn, winner, last, round=0, version=0, log=[]
   function view(){
-    return {code:'',started:true,turn,version,winner,me:'local',hand:[...hands[0]],pile:pile.length,
+    return {code:'',started:true,turn,version,winner,loser:winner?people.find(p=>p.id!==winner).id:null,endReason:winner?'cards':null,me:'local',hand:[...hands[0]],pile:pile.length,
       claim:last?.claim,last:last && {playerId:people[last.by].id,count:last.cards.length,claim:last.claim},
-      players:people.map((p,i)=>({...p,count:hands[i].length})),history:log,lastAction:log[0],notice:log[0].text}
+      players:people.map((p,i)=>({...p,count:hands[i].length,place:winner===p.id?1:null})),history:log,lastAction:log[0],notice:log[0].text}
   }
   function record(by,type,text,extra={}){
     const p=people[by]
@@ -36,12 +36,12 @@ function practiceTable(icon) {
     pile.push(...cards)
     last={by,cards,claim}
     turn=1-by
-    return record(by,'play',people[by].name+' · '+claim+' × '+cards.length,{mode,claim,count:cards.length})
+    return record(by,'play',people[by].name+' · '+roundRules.phrase(claim,cards.length),{mode,claim,count:cards.length})
   }
   function reply(by,check){
     const {cards,claim}=last
     const bluff=cards.some(c=>c.rank!==claim && c.rank!=='Джокер')
-    const taker=check===bluff?last.by:by
+    const taker=roundRules.previousTakes(check,bluff)?last.by:by
     const target=people[last.by],receiver=people[taker],count=pile.length
     hands[taker].push(...pile)
     turn=1-taker
@@ -49,7 +49,7 @@ function practiceTable(icon) {
     pile=[]
     last=null
     return record(by,check?'check':'resolution',people[by].name+' · '+(check?'Проверить':'Верю')+' · '+(bluff?'блеф':'правда')+' · '+receiver.name+' +'+count,
-      {count,claim,takerId:receiver.id,takerName:receiver.name,targetId:target.id,targetName:target.name,
+      {count,claim,claimCount:cards.length,place:winner?1:null,loserName:winner?receiver.name:null,takerId:receiver.id,takerName:receiver.name,targetId:target.id,targetName:target.name,
        result:bluff?'bluff':'honest',cards:check?cards:undefined})
   }
   function human(path,data={}){
