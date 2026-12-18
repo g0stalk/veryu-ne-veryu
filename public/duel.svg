@@ -63,9 +63,9 @@
 <g stroke="#e9bf63" stroke-linecap="round" stroke-width="2" opacity=".82">
  <path d="m43 129 32 15m-38 10 18 5m31-65 11 11m385-5-21 18m37-1-17 10m19 70-26 1"/>
 </g>
-<g transform="translate(270 289)">
- <use href="#back" color="#12524c" transform="rotate(-39) translate(-84 -218)"/>
- <use href="#back" color="#8f2632" transform="rotate(39) translate(-84 -218)"/>
+<g transform="translate(270 235)">
+ <use href="#back" color="#12524c" transform="rotate(-48) translate(-84 -201) scale(1 .865)"/>
+ <use href="#back" color="#8f2632" transform="rotate(48) translate(-84 -201) scale(1 .865)"/>
 </g>
 <g transform="translate(113 40) rotate(-13 84 190)">
  <use href="#frame"/><use href="#lightCorner"/><use href="#lightCorner" transform="rotate(180 84 113)"/>

@@ -63,7 +63,7 @@ body:not(.menu-open) .prop{opacity:calc(var(--alpha)*.65)}
 #home{min-height:calc(100svh - clamp(72px,10svh,94px) - 18px);display:grid;place-items:center;padding:8px 0 clamp(28px,8svh,84px)}
 .cover{text-align:center;width:100%;filter:drop-shadow(0 10px 30px #001c174d)}
 .duel{position:relative;display:block;margin:auto;width:min(480px,59svh,88vw);height:auto;filter:drop-shadow(0 5px 2px #00151070) drop-shadow(0 12px 17px #06281a80)}
-h1{position:relative;font:700 clamp(50px,min(8.7vw,10svh),98px)/1.08 var(--serif);letter-spacing:-.054em;text-shadow:0 .045em 0 #09251f,0 .065em .16em #031f1c;margin:-.17em 0 .26em;color:#fff4d8}
+h1{position:relative;font:700 clamp(50px,min(8.7vw,10svh),98px)/1.08 var(--serif);letter-spacing:-.05em;text-shadow:0 .045em 0 #09251f,0 .065em .16em #031f1c;margin:-.05em 0 .26em;color:#fff4d8}
 h1 em{color:var(--gold);font-weight:700}
 .specs{justify-content:center;gap:14px;font-weight:500;font-size:15px;color:#dfede0}
 .specs i{width:5px;height:5px;background:#d7ad58;transform:rotate(45deg)}
@@ -188,6 +188,11 @@ body.at-table header{height:68px;max-width:1000px;margin:auto}
 #handCount{color:var(--gold);margin-left:3px;font-size:14px}
 #sortBtn[aria-pressed=true]{color:var(--gold);background:#ffd77c12}
 .hand{display:flex;justify-content:safe center;gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-color:#edc76769 transparent;scrollbar-width:thin;padding:30px 9px 16px;overscroll-behavior-x:contain}
+.hand-row{display:flex;align-items:center}
+.hand-scroll{flex:none;width:clamp(30px,5vw,44px);color:var(--gold);background:#abdfc412;border:1px solid #a9d8bd38;border-radius:12px}
+.hand-scroll:disabled{opacity:.3}
+#nextCards .icon{transform:rotate(180deg)}
+.hand{min-width:0;flex:1}
 .hand:empty{padding:0}
 .card{flex:none;padding:0;width:clamp(68px,8.2vw,87px);aspect-ratio:.705;position:relative;background:linear-gradient(145deg,#fffef7,#f9ebce);color:#152f33;border:1px solid #fff9ce;box-shadow:0 4px 8px #0006,inset 0 0 0 2px #f7ebd8;border-radius:9px;user-select:none;cursor:pointer}
 .hand .card.red{color:#bf293d}
@@ -259,6 +264,22 @@ body.motion-vivid{--motion-short:560ms;--motion-medium:760ms;--motion-long:1120m
 .hand .card:not(:disabled):active{transform:translateY(-10px)}
 body.animations-disabled *,body.animations-disabled *:before,body.animations-disabled *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(min-width:701px) and (max-height:900px){
+  body.at-table header{height:clamp(52px,7svh,61px)}
+  .gamebar{margin-bottom:6px}
+  .gamebar button,.handhead button{min-height:36px}
+  .table{min-height:clamp(215px,29svh,260px);padding:33px 18px 13px;border-radius:65px}
+  .table:before{inset:8px;border-radius:56px}
+  .center{min-height:clamp(114px,16svh,145px);padding-top:8px}
+  .pile-area{width:63px;height:86px}
+  .handbox{margin-top:12px;padding:6px 16px 14px}
+  .hand{padding:26px 8px 11px}
+  .card{width:clamp(65px,10svh,85px)}
+  .hand-tools{margin-bottom:5px}
+  .rank-list{margin-bottom:10px}
+  .controls .primary,.controls .choices button{min-height:49px}
+  .end-tools{padding:3px 0}
+}
 @media(max-width:940px){
   .seats:has(:nth-child(5)) .seat{flex-basis:28%;max-width:28%}
   .seats:has(:nth-child(5)){row-gap:24px}
@@ -272,7 +293,7 @@ body.animations-disabled *,body.animations-disabled *:before,body.animations-dis
   .icon-btn{width:39px;height:39px;font-size:16px}
   .cover{width:min(100%,405px)}
   .duel{width:min(100%,53svh)}
-  h1{font-size:clamp(43px,12.4vw,70px)}
+  h1{font-size:clamp(35px,12vw,70px)}
   .specs{font-size:13px;gap:10px}
   .quick{gap:0}
   .quick button{padding-inline:12px;font-size:14px;gap:7px}
@@ -315,7 +336,7 @@ body.animations-disabled *,body.animations-disabled *:before,body.animations-dis
   .handhead strong{font-size:14px}
   .handhead button{font-size:12px;gap:4px;padding:4px}
   .hand{padding:25px 6px 12px;gap:3px}
-  .card{width:clamp(42px,calc((100vw - 79px)/6),69px);border-radius:6px}
+  .card{width:clamp(39px,calc((100vw - 79px)/6),69px);border-radius:6px}
   .card .rank,.card .suit{font-size:15px}
   .card .pip{font-size:28px}
   .hand .card.selected,.hand .card.selected:hover{transform:translateY(-12px)}
@@ -348,5 +369,17 @@ body.animations-disabled *,body.animations-disabled *:before,body.animations-dis
   .play-options{margin-top:20px;gap:12px}
   .play-options button{min-height:48px}
   .quick{margin-top:12px}
+}
+@media(max-width:700px) and (max-height:735px){
+  body.at-table header{height:49px}
+  .table{min-height:184px;padding-bottom:9px}
+  .center{min-height:94px;padding-top:6px}
+  .pile-area{width:45px;height:63px}
+  .handbox{margin-top:9px;padding-top:2px}
+  .handhead button{min-height:34px}
+  .hand{padding:22px 6px 8px}
+  .hand-tools{margin:0 0 4px;min-height:28px}
+  .rank-list{margin-bottom:9px}
+  .end-tools{padding:3px 0}
 }
 

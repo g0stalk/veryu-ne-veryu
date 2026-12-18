@@ -313,6 +313,7 @@ $('#setupForm').onsubmit=async e=>{
     write('name',name)
     write('session',{room,player})
     history.replaceState(null,'','?room='+room)
+    busy=false
     render(x.state)
   }catch(err){error.textContent=err.message}
   finally{busy=btn.disabled=false;btn.textContent=text}
@@ -426,7 +427,7 @@ function renderStatus(s){
     const checked=event.type==='check',honest=event.result==='honest'
     kicker=(checked?'Проверка':'Верю')+' · '+(honest?'Правда':'Блеф')
     title=event.takerId===s.me?'Вы берёте стопку':event.takerName+' берёт стопку'
-    detail='+'+cardCount(event.count)+' · пропуск хода'
+    detail='+'+event.count+' в руку · пропуск хода'
     note=who+' → '+event.targetName+' · '+event.claim
   }else if(event.type==='play'){
     kicker=event.mode==='support'?'Поддержка':'Заявка'
@@ -462,6 +463,24 @@ function renderHistory(items){
     return `<li><time>${esc(time)}</time>${esc(text)}${opened?`<br><b>${esc(opened)}</b>`:''}</li>`
   }).join('')+'</ol>'
 }
+const handRow=$('.hand-row'), handStrip=$('#hand')
+function syncHandScroll(){
+  const prev=$('#prevCards'),next=$('#nextCards')
+  // Compare to the full row so the arrows disappear when the hand fits again.
+  const fits=handStrip.scrollWidth<=handRow.clientWidth+1
+  prev.hidden=next.hidden=fits
+  if(fits)return
+  prev.disabled=handStrip.scrollLeft<=1
+  next.disabled=handStrip.scrollLeft+handStrip.clientWidth>=handStrip.scrollWidth-1
+}
+function scrollHand(direction){
+  const step=Math.max(1,handStrip.clientWidth-(handStrip.firstElementChild?.offsetWidth||0))
+  handStrip.scrollBy({left:step*direction,behavior:canAnimate()?'smooth':'instant'})
+}
+$('#prevCards').onclick=()=>scrollHand(-1)
+$('#nextCards').onclick=()=>scrollHand(1)
+handStrip.addEventListener('scroll',syncHandScroll,{passive:true})
+window.addEventListener('resize',syncHandScroll)
 function drawHand(){
   const cards=state.hand.slice()
   const order=[...ranks,'Джокер']
@@ -476,6 +495,7 @@ function drawHand(){
     return `<button type="button" class="card ${'♥♦'.includes(c.suit)&&!joker?'red':''}" data-id="${esc(c.id)}" aria-label="${esc(name)}">${content}</button>`
   }).join('')
   updateHand()
+  syncHandScroll()
 }
 function updateHand(){
   const blocked=busy||!isMyTurn()||mustAnswer()
@@ -523,7 +543,7 @@ function drawControls(){
   }else{
     const reply=!!state.claim,rank=state.claim||claim
     const canGroup=rank&&state.hand.some(c=>c.rank===rank&&!selected.has(c.id))
-    const selection=n?`<b>${selectedLabel(n)}</b>`:reply?'Выберите карты для поддержки':'Выберите карты в руке'
+    const selection=n?`<b>${selectedLabel(n)}</b>`+(reply?'':' · Что объявить?'):reply?'Выберите карты для поддержки':'Выберите карты в руке'
     const tools=`<div class="hand-tools"><span>${selection}</span>${canGroup?`<button data-action="group">Все «${esc(rank)}»</button>`:''}</div>`
     if(reply){
       const forced=mustAnswer()

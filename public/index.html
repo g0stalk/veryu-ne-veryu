@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#061f1e">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <title>Верю не верю — карточная игра с друзьями</title>
-  <link rel="stylesheet" href="./ui.css?v=club-4">
+  <link rel="stylesheet" href="./ui.css?v=club-5">
 </head>
 <body>
   <div id="menuBackdrop" class="menu-backdrop" aria-hidden="true"></div>
@@ -20,7 +20,7 @@
 
     <section id="home" class="page hidden">
       <div class="cover">
-        <img src="./duel.svg" alt="" class="duel" fetchpriority="high" width="540" height="306">
+        <img src="./duel.svg?v=club-5" alt="" class="duel" fetchpriority="high" width="540" height="306">
         <h1>Верю <em>не верю</em></h1>
         <div class="specs"><span>2–6 игроков</span><i></i><span>6 карт на руки</span><i></i><span>3 джокера</span></div>
         <div class="play-options">
@@ -88,7 +88,11 @@
           <button id="sortBtn" data-icon="sort" aria-pressed="false">Сортировать</button>
           <button id="clearSelection" disabled>Сбросить</button>
         </div>
-        <div class="hand" id="hand" role="group" aria-label="Карты в руке"></div>
+        <div class="hand-row">
+          <button class="hand-scroll" id="prevCards" aria-label="Предыдущие карты" data-icon="left" hidden></button>
+          <div class="hand" id="hand" role="group" aria-label="Карты в руке"></div>
+          <button class="hand-scroll" id="nextCards" aria-label="Следующие карты" data-icon="left" hidden></button>
+        </div>
         <div class="controls" id="controls"></div>
       </section>
       <div class="end-tools"><button id="exitBtn" data-icon="leave">Сдаться</button></div>
@@ -121,7 +125,7 @@
     <div id="confirmExit"><p id="exitMessage"></p><div class="choices"><button id="cancelExit" class="secondary">Остаться</button><button class="danger" id="confirmBtn">Сдаться</button></div></div>
   </dialog>
   <div id="toast" role="status"></div>
-  <script src="./practice.js?v=club-4"></script>
-  <script src="./app.js?v=club-4"></script>
+  <script src="./practice.js?v=club-5"></script>
+  <script src="./app.js?v=club-5"></script>
 </body>
 </html>
