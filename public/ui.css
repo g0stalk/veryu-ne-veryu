@@ -198,3 +198,30 @@ body.menu-open .menu-backdrop{opacity:.48}
  .rules-copy{max-height:58vh;padding:12px}
 }
 @media(max-width:380px){.main-menu-actions{grid-template-columns:1fr}.main-menu-actions button{grid-column:1/-1}#home.home,#setup.home,#menuSettings.home,#rulesPage.home{padding:22px 15px}}
+
+/* A second, smaller scattered layer makes the card wallpaper fuller. */
+.extra-card{width:clamp(78px,10vw,128px);opacity:.37;filter:blur(3px)}
+.extra-1{left:4vw;top:31vh;transform:rotate(-25deg)}
+.extra-2{right:5vw;top:32vh;transform:rotate(21deg)}
+.extra-3{left:17vw;top:63vh;transform:rotate(16deg)}
+.extra-4{right:17vw;top:62vh;transform:rotate(-18deg)}
+.extra-5{left:35vw;top:6vh;transform:rotate(-13deg)}
+.extra-6{right:35vw;top:7vh;transform:rotate(12deg)}
+.extra-7{left:43vw;bottom:-5vh;transform:rotate(22deg)}
+.extra-8{right:43vw;bottom:-5vh;transform:rotate(-19deg)}
+.extra-9{left:2vw;top:6vh;transform:rotate(19deg)}
+.extra-10{right:2vw;top:60vh;transform:rotate(-22deg)}
+.extra-11{left:48vw;top:43vh;transform:rotate(9deg)}
+.extra-12{right:48vw;top:45vh;transform:rotate(-11deg)}
+.extra-13{left:24vw;bottom:-16vh;transform:rotate(-17deg)}
+.extra-14{right:24vw;bottom:-15vh;transform:rotate(18deg)}
+@media(max-width:700px){
+ .extra-card{width:clamp(56px,13vw,80px);opacity:.29;filter:blur(2.7px)}
+ .extra-1{left:3vw;top:30vh}.extra-2{right:4vw;top:31vh}
+ .extra-3{left:15vw;top:64vh}.extra-4{right:15vw;top:61vh}
+ .extra-5{left:35vw;top:5vh}.extra-6{right:35vw;top:6vh}
+ .extra-7{left:43vw;bottom:-4vh}.extra-8{right:43vw;bottom:-4vh}
+ .extra-9{left:0;top:5vh}.extra-10{right:0;top:60vh}
+ .extra-11{left:48vw;top:44vh}.extra-12{right:48vw;top:44vh}
+ .extra-13{left:23vw;bottom:-16vh}.extra-14{right:23vw;bottom:-15vh}
+}
