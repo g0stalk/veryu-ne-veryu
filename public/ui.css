@@ -270,3 +270,22 @@ body.motion-vivid{--motion-short:560ms;--motion-medium:760ms;--motion-long:1120m
  .menu-setting-row.intensity-row select{width:100%}
 }
 @media(prefers-reduced-motion:reduce){.screen-enter,.turn-arrive,.turn-badge-arrive,.deal-shuffle,.deal-arrive,.reveal-card,.winner-label{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+
+/* Subtle poker-table props in the menu wallpaper. */
+.back-chip,.back-die{position:absolute;display:block;z-index:0;pointer-events:none;opacity:.34;filter:blur(.65px);animation:table-prop-float 7s ease-in-out infinite;will-change:transform}
+.back-chip{width:clamp(38px,5vw,62px);aspect-ratio:1;border:4px dashed #ead087;border-radius:50%;background:radial-gradient(circle,#c5a75f 0 38%,#725835 40% 56%,#d1b76c 58% 70%,#75582e 72%);box-shadow:0 4px 15px #0008,0 0 0 2px #f4e3aa55;--prop-angle:0deg}
+.back-chip:after{content:"";position:absolute;inset:7px;border:1px solid #fff0b0aa;border-radius:50%}
+.chip-a{left:10vw;top:24vh;--prop-angle:-16deg;animation-delay:-.8s}.chip-b{right:12vw;top:38vh;--prop-angle:22deg;animation-delay:-3.2s}.chip-c{left:23vw;bottom:15vh;--prop-angle:9deg;animation-delay:-4.4s}.chip-d{right:27vw;bottom:10vh;--prop-angle:-28deg;animation-delay:-1.9s}
+.back-die{width:clamp(28px,3.8vw,46px);aspect-ratio:1;border:1px solid #f6e8c1;border-radius:9px;background-color:#d3c59f;background-image:radial-gradient(circle at 24% 24%,#55472f 0 2px,transparent 2.8px),radial-gradient(circle at 76% 24%,#55472f 0 2px,transparent 2.8px),radial-gradient(circle at 50% 50%,#55472f 0 2px,transparent 2.8px),radial-gradient(circle at 24% 76%,#55472f 0 2px,transparent 2.8px),radial-gradient(circle at 76% 76%,#55472f 0 2px,transparent 2.8px);box-shadow:0 5px 15px #0008,0 0 0 3px #201d16aa,0 0 0 4px #d8c17c88;--prop-angle:12deg}
+.die-a{left:17vw;top:49vh;--prop-angle:13deg;animation-delay:-2.2s}.die-b{right:19vw;top:18vh;--prop-angle:-15deg;animation-delay:-4.8s}.die-c{left:37vw;bottom:13vh;--prop-angle:-8deg;animation-delay:-1.1s}.die-d{right:7vw;bottom:17vh;--prop-angle:24deg;animation-delay:-3.6s}
+@keyframes table-prop-float{0%,100%{transform:translateY(0) rotate(var(--prop-angle))}50%{transform:translateY(-9px) rotate(calc(var(--prop-angle) + 5deg))}}
+.player.seat.active .avatar{position:relative;z-index:3;overflow:visible}
+.thinking-bubble{position:absolute;z-index:8;left:50%;top:-31px;display:flex;align-items:center;justify-content:center;gap:3px;width:39px;height:24px;transform:translateX(-50%);border:1px solid #ffefb5;border-radius:14px;background:linear-gradient(#fff3c8,#d4ad50);box-shadow:0 3px 10px #0008,0 0 14px #ebce7799;animation:thinking-float 1.7s ease-in-out infinite;pointer-events:none}
+.thinking-bubble:after{content:"";position:absolute;bottom:-4px;left:17px;width:7px;height:7px;transform:rotate(45deg);border-right:1px solid #ffefb5;border-bottom:1px solid #ffefb5;background:#d4ad50}
+.thinking-bubble i{z-index:1;width:4px;height:4px;border-radius:50%;background:#574526;animation:thinking-dot 1.05s ease-in-out infinite}
+.thinking-bubble i:nth-child(2){animation-delay:.14s}.thinking-bubble i:nth-child(3){animation-delay:.28s}
+@keyframes thinking-float{0%,100%{margin-top:0;filter:brightness(.96)}50%{margin-top:-3px;filter:brightness(1.08)}}
+@keyframes thinking-dot{0%,60%,100%{transform:translateY(0);opacity:.48}30%{transform:translateY(-3px);opacity:1}}
+@media(max-width:700px){.back-chip{width:clamp(28px,7vw,39px);opacity:.27}.back-die{width:clamp(23px,5vw,31px);border-radius:7px;opacity:.27}.chip-a{left:7vw;top:26vh}.chip-b{right:7vw;top:37vh}.chip-c{left:18vw;bottom:12vh}.chip-d{right:24vw;bottom:8vh}.die-a{left:11vw;top:51vh}.die-b{right:12vw;top:20vh}.die-c{left:44vw;bottom:12vh}.die-d{right:4vw;bottom:18vh}.thinking-bubble{top:-27px;width:34px;height:21px;gap:2px}.thinking-bubble:after{left:14px}}
+@media(prefers-reduced-motion:reduce){.back-chip,.back-die,.thinking-bubble,.thinking-bubble i{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+body.animations-disabled .back-chip,body.animations-disabled .back-die,body.animations-disabled .thinking-bubble,body.animations-disabled .thinking-bubble i,body.animations-disabled .hand .card{animation:none!important;transition:none!important}
